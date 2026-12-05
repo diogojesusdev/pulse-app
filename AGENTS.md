@@ -27,9 +27,10 @@ installed OpenSpec skills, but no local `openspec/specs/` or `openspec/changes/`
 - **App:** v0.1 shell (header, empty feed, design tokens, tests). No status
   composer/feed yet.
 - **Store:** `pulse-specs` initialized and validated; empty (no active changes).
-- **First change:** `add-status-feed`, not created yet. See
-  `docs/FIRST-CHANGE.md`.
-- **Next action:** create the intent issue, capture Figma frames, then run
+- **First change:** `add-status-feed`, intent issue
+  https://github.com/diogojesusdev/pulse-app/issues/2. Not proposed yet.
+  See `docs/FIRST-CHANGE.md`.
+- **Next action:** create the Figma frames, then run
   `/openspec-propose add-status-feed` in Copilot CLI.
 
 ## 4. Hard rules
@@ -67,7 +68,7 @@ npm run verify                 # typecheck + unit + build
 ```
 
 OpenSpec (standalone binary; if `openspec` is not on PATH use
-`..\..\.tools\openspec\openspec.exe` or install it globally):
+`..\.tools\openspec\openspec.exe` or install it globally):
 
 ```powershell
 openspec status
