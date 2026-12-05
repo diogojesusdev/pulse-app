@@ -45,8 +45,8 @@ npm run dev
 ## Workflow
 
 This repo is **store-only**: the planning source of truth is the separate
-`pulse-specs` OpenSpec store. The app has only `openspec/config.yaml` and the
-installed OpenSpec skills.
+`pulse-specs` OpenSpec store, which uses the `tdd-workflow` schema. The app has
+only `openspec/config.yaml` and the installed OpenSpec skills.
 
 - Read [AGENTS.md](AGENTS.md) for the rules.
 - Read [docs/WORKFLOW.md](docs/WORKFLOW.md) for stages and gates.
@@ -55,26 +55,39 @@ installed OpenSpec skills.
   five review lenses.
 - The active change is whatever `openspec status` reports.
 
+Planning runs from the store because the schema and `REPOS.md` paths are
+relative to it:
+
 ```powershell
+cd ../store
 openspec status
-openspec list --specs --store pulse-specs
-openspec validate <change> --strict --store pulse-specs
+openspec new change <change-id>
+openspec schema validate tdd-workflow
+openspec validate --all --strict
 ```
 
-If `openspec` is not on `PATH`, use `..\.tools\openspec\openspec.exe`.
+Use the `tdd-continue` skill one artifact at a time:
+`clarify → proposal → specs → design → review → test-plan → tasks`. Then apply
+(one repo at a time) and verify. Do not use the all-in-one propose path for this
+gated workflow.
+
+If `openspec` is not on `PATH`, use `..\.tools\openspec\openspec.exe` from the
+store root.
 
 ## First change
 
-```text
-/openspec-propose add-status-feed
+```powershell
+cd ../store
+copilot
 ```
 
-Run this in Copilot CLI from this repo after reading
-[docs/FIRST-CHANGE.md](docs/FIRST-CHANGE.md). It will ask for the intent issue
-and Figma links, then draft proposal, specs, design, and tasks in the store.
+Ask it to create `add-status-feed` and use `tdd-continue`, starting with
+`clarify` (grill-me). It will ask for the intent issue (#2) and optional Figma
+links. See [docs/FIRST-CHANGE.md](docs/FIRST-CHANGE.md).
 
 > Copilot CLI is currently signed in to `bmw.ghe.com`. For this personal repo,
-> run `copilot login --host https://github.com` once.
+> run `copilot login --host https://github.com` once if repo tools target the
+> wrong host.
 
 ## Repository map
 

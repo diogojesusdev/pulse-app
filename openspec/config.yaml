@@ -1,2 +1,4 @@
+# This app is store-only. The store's config (pulse-specs) selects the
+# tdd-workflow schema; this file points at the planning root.
 schema: spec-driven
 store: pulse-specs

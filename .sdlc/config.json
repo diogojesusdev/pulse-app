@@ -15,5 +15,6 @@
     "reviews": ".sdlc/reviews",
     "validation": ".sdlc/validation",
     "storeLock": ".sdlc/store.lock.json"
-  }
+  },
+  "schema": "tdd-workflow"
 }
