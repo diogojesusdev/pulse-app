@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.tmp/
+.npm-cache/
+playwright-report/
+test-results/
+blob-report/
+.sdlc/evidence/
+.sdlc/logs/
+.sdlc/state/
+.sdlc/metrics/
+.env
+.env.*
+!.env.example
+*.local

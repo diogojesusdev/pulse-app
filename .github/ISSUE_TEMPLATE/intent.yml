@@ -1,0 +1,57 @@
+name: Intent
+description: Capture the problem, users, outcomes, non-goals, and design links before a change.
+title: "feat: "
+labels: ["intent"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is the S0 intent. Keep it about the problem and the outcome, not the
+        implementation. The OpenSpec proposal will link back here.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is painful or missing today? Who feels it?
+      placeholder: Today the team...
+    validations:
+      required: true
+  - type: textarea
+    id: users
+    attributes:
+      label: Target users
+      description: Who is this for, and what job are they trying to do?
+      placeholder: Product leads and engineers who...
+    validations:
+      required: true
+  - type: textarea
+    id: outcomes
+    attributes:
+      label: Outcomes and success metrics
+      description: What observable change proves this worked?
+      placeholder: A user can... We will know because...
+    validations:
+      required: true
+  - type: textarea
+    id: non_goals
+    attributes:
+      label: Non-goals / out of scope
+      description: What are we explicitly not doing in this change?
+      placeholder: No auth, no backend, no comments...
+    validations:
+      required: true
+  - type: input
+    id: design
+    attributes:
+      label: Design links
+      description: Figma frame/page links, or "no UI".
+      placeholder: https://www.figma.com/design/...
+    validations:
+      required: true
+  - type: textarea
+    id: risks
+    attributes:
+      label: Risks, dependencies, open questions
+      description: What could block this? What needs a decision?
+    validations:
+      required: false

@@ -1,0 +1,19 @@
+{
+  "project": "pulse",
+  "store": "pulse-specs",
+  "storeRemote": "https://github.com/diogojesusdev/pulse-specs.git",
+  "commands": {
+    "dev": "npm run dev",
+    "typecheck": "npm run typecheck",
+    "unit": "npm test",
+    "build": "npm run build",
+    "e2e": "npm run e2e",
+    "verify": "npm run verify"
+  },
+  "paths": {
+    "design": "docs/design",
+    "reviews": ".sdlc/reviews",
+    "validation": ".sdlc/validation",
+    "storeLock": ".sdlc/store.lock.json"
+  }
+}
