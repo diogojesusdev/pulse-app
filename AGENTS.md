@@ -26,12 +26,12 @@ installed OpenSpec skills, but no local `openspec/specs/` or `openspec/changes/`
 - **Phase:** initial workflow bootstrap.
 - **App:** v0.1 shell (header, empty feed, design tokens, tests). No status
   composer/feed yet.
-- **Store:** `pulse-specs` initialized and validated; empty (no active changes).
+- **Store:** `pulse-specs`; schema `tdd-workflow`; empty (no active changes).
 - **First change:** `add-status-feed`, intent issue
   https://github.com/diogojesusdev/pulse-app/issues/2. Not proposed yet.
   See `docs/FIRST-CHANGE.md`.
-- **Next action:** create the Figma frames, then run
-  `/openspec-propose add-status-feed` in Copilot CLI.
+- **Next action:** run the planning session from the **store** (`../store`),
+  create `add-status-feed`, and use `tdd-continue` one gate at a time.
 
 ## 4. Hard rules
 
@@ -67,15 +67,20 @@ npm run e2e
 npm run verify                 # typecheck + unit + build
 ```
 
-OpenSpec (standalone binary; if `openspec` is not on PATH use
-`..\.tools\openspec\openspec.exe` or install it globally):
+OpenSpec commands resolve the store; run planning from `../store` so the schema
+and `REPOS.md` paths are relative to the right root:
 
 ```powershell
+cd ../store
 openspec status
-openspec list --specs --store pulse-specs
-openspec validate <change> --strict --store pulse-specs
-openspec show <change> --store pulse-specs
+openspec new change <change-id>
+openspec schema validate tdd-workflow
+openspec validate --all --strict
 ```
+
+Use the `tdd-continue` skill one artifact at a time. Do not use the all-in-one
+propose path for this gated workflow unless you explicitly intend to generate
+every artifact in one pass.
 
 ## 6. The workflow at a glance
 
@@ -83,7 +88,7 @@ openspec show <change> --store pulse-specs
 | --- | --- | --- |
 | S0 Intent | GitHub issue from the intent form: problem, users, outcomes, non-goals | Human approves |
 | S1 Design | Figma frames/states + `docs/design/` notes; UI tokens and a11y | Design reviewed |
-| S2 Specify | `/openspec-propose <change>` in the store; proposal/specs/design/tasks | Plan PR merged |
+| S2 Specify | From `../store`: `clarify → proposal → specs → design → review → test-plan → tasks` with `tdd-continue` | Plan PR + review gate merged |
 | S3 Implement | TDD against the approved tasks; local `npm run verify` | All tasks checked |
 | S4 Review | Five fresh-context lenses; consolidated verdict | No open blockers |
 | S5 PR | PR with traceability, test evidence, Copilot review requested | CI running |
@@ -98,12 +103,14 @@ The full runbook is `docs/WORKFLOW.md`.
 
 First change: read `docs/FIRST-CHANGE.md`. The short version:
 
-```text
-/openspec-propose add-status-feed
+```powershell
+cd ../store
+copilot
 ```
 
-Then answer the OpenSpec skill's questions. Do not write code until the plan is
-approved and the store lock is updated.
+Then ask it to create `add-status-feed` and use `tdd-continue`, starting with
+`clarify` (grill-me). Do not write code until the review gate is honored and the
+app store lock is updated.
 
 ## 8. Environment notes
 
@@ -118,6 +125,7 @@ approved and the store lock is updated.
 
 ## 9. Definition of done for a change
 
-Intent/design/plan linked and approved; tests written first; all five review
-lenses clean or waived; PR review threads resolved; `ci-gate` green; merged;
-post-merge Playwright regression passes; store change archived and specs synced.
+Clarify/design/plan approved; `review.md` verdict honored; every test-plan
+scenario green; all five review lenses clean or waived; PR threads resolved;
+`ci-gate` green; merged; post-merge Playwright regression passes; store change
+archived and specs synced.

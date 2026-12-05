@@ -45,36 +45,46 @@ the implementation yet. Link related issues.
 
 ## S1 — Design
 
-Get specific Figma frame links. Capture notes in `docs/design/<change>/notes.md`:
-screens, states (default/empty/loading/error/validation), responsive behavior,
-tokens, components, copy, a11y. Export reference images when useful.
+Get specific Figma frame links when available. Capture notes in
+`docs/design/<change>/notes.md`: screens, states
+(default/empty/loading/error/validation), responsive behavior, tokens,
+components, copy, a11y. Export reference images when useful.
 
-For the first change, the design brief is `docs/design/pulse-brief.md`. Use the
-Figma MCP server for `get_metadata`, `get_design_context`, `get_variable_defs`,
-and `get_screenshot`; do not let it dictate implementation.
+The `tdd-workflow` schema treats Figma as optional: if there is no design link,
+say so in `clarify.md` and build from the acceptance criteria + design brief. Do
+not invent links. For the first change, the brief is
+`docs/design/pulse-brief.md`; use the Figma MCP server when a link exists
+(`get_metadata`, `get_design_context`, `get_variable_defs`, `get_screenshot`);
+do not let it dictate implementation.
 
-**Gate:** every in-scope state represented; tokens mapped; a11y notes; human
-approved.
+**Gate:** every in-scope state represented in notes; tokens mapped; a11y notes;
+human approved (or design link explicitly marked unavailable).
 
-## S2 — Specify in the store
+## S2 — Specify in the store (TDD workflow)
 
-From the app repo:
+Planning runs from the store so the schema and `REPOS.md` paths are relative to
+the planning root:
 
 ```powershell
-openspec status
-openspec new change <change-id> --store pulse-specs
-# or, in Copilot CLI:
-# /openspec-propose <change-id>
-openspec validate <change-id> --strict --store pulse-specs
+cd ../store
+openspec new change <change-id>
 ```
 
-The store's `openspec/config.yaml` injects the project context and rules:
-proposal includes intent/design/out-of-scope; specs use behavior + WHEN/THEN and
-`[REQ-...]` tags; design covers data model/state/tests/a11y/security/rollback;
-tasks are test-first and small.
+Use the `tdd-continue` skill one artifact at a time:
 
-Open a planning PR in the store repo. Review it like code. Merge it only after
-the human approves.
+1. `clarify.md` — grill-me questions, scope, target repo, branch, optional Figma
+2. `proposal.md` — why, capabilities, affected repo, impact
+3. `specs/**/spec.md` — behavior + happy/failure scenarios
+4. `design.md` — interfaces, storage schema, testability, security, rollback
+5. `review.md` — independent adversarial review; `REVISE` blocks
+6. `test-plan.md` — every scenario -> named test, starting red
+7. `tasks.md` — red/green/refactor triples
+
+The store's `openspec/config.yaml` injects the generic context/rules; the
+schema's own `README` explains the gates.
+
+Open a planning PR in the store. It must pass `openspec-validate` and
+`review-gate`. Merge only after the human approves.
 
 Then pin the merged store commit in this repo:
 
@@ -83,9 +93,16 @@ Then pin the merged store commit in this repo:
 { "store": "pulse-specs", "commit": "<merged-sha>", "change": "<change-id>" }
 ```
 
-**Gate:** `openspec validate --strict` passes; plan PR merged; lock updated.
+**Gate:** `openspec validate --strict` passes; review gate is honored; planning
+PR merged; lock updated.
 
 ## S3 — Implement (TDD)
+
+Use the store's apply workflow (`openspec-apply-change` skill) after the plan is
+merged and the lock is updated. It resolves `pulse-app` via `REPOS.md`
+(`../app`), reads the app conventions, and works one scenario at a time.
+
+If applying manually in the app:
 
 ```powershell
 git switch -c feat/<change-id> main
@@ -99,8 +116,9 @@ For each task:
 2. Implement the smallest code that passes.
 3. Run the focused test, then the full suite.
 4. Refactor with tests green.
-5. Check off the task in the store `tasks.md` with a commit/test reference.
-6. Commit in small conventional commits.
+5. Flip the matching `test-plan.md` row red -> green.
+6. Check off the task in the store `tasks.md` with evidence.
+7. Commit in small conventional commits.
 
 Cover the spec, not just the happy path: empty, validation, persistence, focus,
 keyboard, reduced motion. Add the Playwright E2E for the user journey in the
@@ -113,8 +131,11 @@ npm run verify
 npm run e2e
 ```
 
-**Gate:** all tasks checked or explicitly deferred; tests were written first;
-local verify + E2E pass; diff matches the plan.
+The apply workflow ends with `verify.md` and a canonical `DECISION` line.
+
+**Gate:** all tasks checked; every test-plan scenario green or N/A with a real
+check; review verdict not stale; local verify + E2E pass; verify decision is
+PASS or PASS_WITH_WARNINGS.
 
 ## S4 — Review
 
@@ -202,6 +223,7 @@ short retro: what was slow, manual, or confusing; one workflow improvement.
 
 ## Definition of done
 
-Intent/design/plan approved; tests first; all lenses clean or waived; PR threads
-resolved; `ci-gate` green; merged; post-merge regression green; store archived
-and specs synced; retro captured.
+Clarify/design/plan approved; `review.md` verdict honored; every test-plan
+scenario green; all lenses clean or waived; `verify.md` decision passing; PR
+threads resolved; `ci-gate` green; merged; post-merge regression green; store
+archived and specs synced; retro captured.

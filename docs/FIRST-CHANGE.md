@@ -1,92 +1,105 @@
 # First change — add-status-feed
 
 This is the handoff. The app shell is intentionally empty; this change turns it
-into a usable status board.
+into a usable status board. It runs through the store's **tdd-workflow** schema.
 
 ## Status
 
 - Change id: **`add-status-feed`**
 - Intent issue: **https://github.com/diogojesusdev/pulse-app/issues/2**
-- Figma: **not created yet** (frames described below)
-- Store: empty; the change has not been proposed
-- Next action: create the Figma frames, then run the OpenSpec prompt
+- Store: `pulse-specs`; schema `tdd-workflow`; no active change yet
+- Figma: **optional** in the schema; the app has a design brief. Add specific
+  frame/node links in `clarify.md` if they exist, otherwise record "no design
+  link".
+- Next action: run the planning session from the **store**, not from `app/`.
 
-## Intent (copy into the issue)
+## Why from the store
 
-**Problem:** The team has no lightweight place to say what is moving, what is
-blocked, and what comes next. Status is scattered across chat and meetings.
+The schema plans in the store and crosses into the target repo only during
+`apply`. `store/REPOS.md` points `pulse-app` at `../app`, so the agent can read
+app conventions, write tests/code, and verify there.
 
-**Target users:** A small product/engineering team that wants a daily check-in
-without another heavy tool.
+## Intent (already captured in issue #2)
 
-**Outcomes:** A user can post a status update (Today, Blockers, Next, Project),
-see it in a newest-first feed, reload the page without losing it, and edit or
-delete their own update. Empty, validation, and error states are clear.
+A user can post a status update (Today, Blockers, Next, Project), see it in a
+newest-first feed, reload without losing it, and edit/delete it. Empty,
+validation, and corrupt-storage states are clear. No auth/backend/comments.
 
-**Success metrics:** The first update can be posted in under 30 seconds; reload
-preserves it; no console errors; keyboard-only flow works.
+## Planning session
 
-**Non-goals:** Auth, teams, comments, reactions, notifications, backend sync,
-search, export, rich text, attachments, Figma embeds.
-
-**Design:** See `docs/design/pulse-brief.md`; Figma frames pending.
-
-## Suggested scope
-
-1. Data model + versioned localStorage adapter.
-2. Composer with Today (required), Blockers, Next, Project.
-3. Feed, newest first, with author and relative time.
-4. Edit and delete with confirmation.
-5. Empty and validation states; corrupt-storage fallback warning.
-6. Playwright journey: post -> reload -> edit -> delete.
-7. Component tests for validation/persistence; reduced motion/focus states.
-
-## Figma frames to create
-
-- Feed / desktop / empty and populated
-- Feed / mobile
-- Composer / default and validation
-- Edit + delete confirmation
-- Style tile: tokens, type, mood
-
-## Prompt sequence (Copilot CLI, app root)
-
-```text
-Read AGENTS.md and docs/FIRST-CHANGE.md.
-Run /openspec-propose add-status-feed using the pulse-specs store.
-Ask me for the intent issue and Figma links, then draft proposal,
-specs, design, and tasks. Do not write app code yet.
+```powershell
+cd store
+copilot
 ```
 
-After the plan PR is reviewed and merged:
+Then:
 
 ```text
-Read the approved change from pulse-specs and update .sdlc/store.lock.json
-to the merged store commit. Then /openspec-apply-change add-status-feed,
-working test-first and stopping if the spec is ambiguous.
+Read AGENTS.md and openspec/schemas/tdd-workflow/README.md.
+Create the change: openspec new change add-status-feed.
+Use tdd-continue one artifact at a time.
+Start with clarify: use grill-me, ask me the questions, and record my answers.
+Do not write app code during planning.
 ```
 
-After implementation:
+Artifacts, in order:
 
-```text
-Run the five review lenses in docs/reviews/review-contract.md in fresh
-contexts, consolidate the verdict, and only then open the PR.
+1. `clarify.md` — questions, scope, target repo, branch, design links (optional)
+2. `proposal.md` — why, capabilities, affected repo, impact
+3. `specs/**/spec.md` — behavior + happy/failure scenarios
+4. `design.md` — interfaces, storage schema/version, testability, security
+5. `review.md` — independent adversarial review; `REVISE` blocks
+6. `test-plan.md` — every scenario -> named test, starting red
+7. `tasks.md` — red/green/refactor triples
+
+## Planning gate
+
+```powershell
+cd store
+openspec status --change add-status-feed
+openspec instructions review --change add-status-feed --json
+openspec validate add-status-feed --strict
 ```
 
-## Gates
+Open a planning PR in `pulse-specs`; it must pass `openspec-validate` and
+`review-gate`. Merge it only after the human approves the plan.
 
-- Human approves the intent and Figma frames.
-- `openspec validate add-status-feed --strict --store pulse-specs` passes.
-- Planning PR merged; store lock updated.
-- `npm run verify` and `npm run e2e` pass.
-- Five review lenses clean or waived.
-- PR review threads resolved; `ci-gate` green; merged.
-- Post-merge full Playwright regression passes.
-- Change archived; specs synced.
+Then pin the merged store commit in the app:
 
-## Do not
+```json
+// app/.sdlc/store.lock.json
+{ "store": "pulse-specs", "commit": "<merged-sha>", "change": "add-status-feed" }
+```
 
-- Build auth/comments/backend as part of this change.
-- Invent behavior the spec does not cover.
-- Use `localStorage` without a schema/version and a corrupt-data fallback.
-- Skip the E2E or the accessibility states to save time.
+## Implementation
+
+From the store, use the apply workflow (`openspec-apply-change` skill) after the
+plan is merged and the lock is updated. It must:
+
+- resolve `pulse-app` via `REPOS.md` (`../app`);
+- read `pulse-app/AGENTS.md`, `.github/copilot-instructions.md`, and applicable
+  path-scoped instructions before editing;
+- work test-first, one scenario at a time, flipping `test-plan.md` red -> green;
+- follow the app's branch/PR policy (`feat/add-status-feed`, PR, CI);
+- stop on spec drift and update the store change instead of coding around it.
+
+Then produce `verify.md` with fresh evidence and `DECISION: PASS`.
+
+## App gate
+
+```powershell
+cd app
+npm run verify
+npm run e2e
+```
+
+PR requirements: five review lenses, PR template, `@copilot` review, all threads
+resolved, branch current, `ci-gate` green. Post-merge: full Playwright
+regression. Then archive the store change.
+
+## Scope guardrails
+
+- No auth, comments, teams, backend sync, search, export, rich text, attachments.
+- `localStorage` gets a versioned key and a corrupt-data fallback.
+- One behavior per task; no horizontal test-then-implement batches.
+- Figma is optional; do not invent links or block on them.
