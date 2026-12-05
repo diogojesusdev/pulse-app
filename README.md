@@ -61,7 +61,7 @@ openspec list --specs --store pulse-specs
 openspec validate <change> --strict --store pulse-specs
 ```
 
-If `openspec` is not on `PATH`, use `..\..\.tools\openspec\openspec.exe`.
+If `openspec` is not on `PATH`, use `..\.tools\openspec\openspec.exe`.
 
 ## First change
 
