@@ -6,10 +6,10 @@ into a usable status board.
 ## Status
 
 - Change id: **`add-status-feed`**
-- Intent issue: **not created yet** (create it after the GitHub repo exists)
+- Intent issue: **https://github.com/diogojesusdev/pulse-app/issues/2**
 - Figma: **not created yet** (frames described below)
 - Store: empty; the change has not been proposed
-- Next action: create the issue + Figma frames, then run the OpenSpec prompt
+- Next action: create the Figma frames, then run the OpenSpec prompt
 
 ## Intent (copy into the issue)
 
