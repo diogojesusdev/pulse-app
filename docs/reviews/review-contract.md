@@ -17,10 +17,10 @@ Reviews are independent, evidence-based, and separate from implementation.
 | Lens | Question | Typical evidence |
 | --- | --- | --- |
 | Spec/intent drift | Does the diff implement exactly the approved behavior, no more, no less? | Requirement ↔ test ↔ code map; scope creep |
-| Correctness/bugs | What breaks under real inputs, time, storage, failure? | Failing repro, edge cases, data loss |
-| Architecture/quality | Is it in the right place, with clear boundaries and low complexity? | Dependency direction, duplication, naming, style |
-| Security/privacy | What can be abused or leak? Are inputs/outputs and storage safe? | XSS, validation, secrets, permissions, deps |
-| Tests/E2E/a11y | Do tests prove the behavior and the journey? Is it accessible? | Missing scenarios, flakes, axe/keyboard |
+| Correctness/bugs | What breaks under real inputs, time, storage, failure? | API validation, transaction boundaries, migrations, edge cases, data loss |
+| Architecture/quality | Is it in the right place, with clear boundaries and low complexity? | Package/layer boundaries, DTO/entity separation, dependency direction, duplication |
+| Security/privacy | What can be abused or leak? Are inputs/outputs and storage safe? | SQL injection, XSS, validation, CORS, secrets, permissions, deps |
+| Tests/E2E/a11y | Do tests prove the behavior and the journey? Is it accessible? | Backend contract tests, Angular/Vitest tests, Playwright, keyboard/axe |
 
 ## Finding contract
 
@@ -54,7 +54,7 @@ Every finding has:
 
 | ID | Severity | Location | Requirement | Evidence | Recommendation | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| SPEC-001 | BLOCKER | `src/App.tsx:42` | REQ-status-001 | ... | ... | open |
+| SPEC-001 | BLOCKER | `backend/src/main/java/com/pulse/status/api/StatusUpdateResource.java:42` | REQ-status-001 | ... | ... | open |
 
 ## Coverage notes
 

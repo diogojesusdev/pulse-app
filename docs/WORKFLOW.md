@@ -48,7 +48,8 @@ the implementation yet. Link related issues.
 Get specific Figma frame links when available. Capture notes in
 `docs/design/<change>/notes.md`: screens, states
 (default/empty/loading/error/validation), responsive behavior, tokens,
-components, copy, a11y. Export reference images when useful.
+components, copy, a11y. For server-backed screens, also capture the API
+loading/error/validation states. Export reference images when useful.
 
 The `tdd-workflow` schema treats Figma as optional: if there is no design link,
 say so in `clarify.md` and build from the acceptance criteria + design brief. Do
@@ -75,7 +76,7 @@ Use the `tdd-continue` skill one artifact at a time:
 1. `clarify.md` — grill-me questions, scope, target repo, branch, optional Figma
 2. `proposal.md` — why, capabilities, affected repo, impact
 3. `specs/**/spec.md` — behavior + happy/failure scenarios
-4. `design.md` — interfaces, storage schema, testability, security, rollback
+4. `design.md` — API contract, data model/migration, testability, security, rollback
 5. `review.md` — independent adversarial review; `REVISE` blocks
 6. `test-plan.md` — every scenario -> named test, starting red
 7. `tasks.md` — red/green/refactor triples
@@ -106,13 +107,20 @@ If applying manually in the app:
 
 ```powershell
 git switch -c feat/<change-id> main
-npm install --ignore-scripts
-npm run dev
+cd backend
+.\mvnw.cmd quarkus:dev       # :8080
+cd ../frontend
+npm install
+npm start                    # :4200, /api proxied to :8080
 ```
+
+Apply backend-first: contract + failing API/repository test, implement, then the
+Angular client and its tests. Do not build the UI against an unapproved API
+shape.
 
 For each task:
 
-1. Write the failing unit/component test. Run it; capture the failure.
+1. Write the failing unit/component/API test. Run it; capture the failure.
 2. Implement the smallest code that passes.
 3. Run the focused test, then the full suite.
 4. Refactor with tests green.
@@ -120,14 +128,18 @@ For each task:
 6. Check off the task in the store `tasks.md` with evidence.
 7. Commit in small conventional commits.
 
-Cover the spec, not just the happy path: empty, validation, persistence, focus,
-keyboard, reduced motion. Add the Playwright E2E for the user journey in the
-same change.
+Cover the spec, not just the happy path: empty, validation, persistence,
+loading/error, focus, keyboard, reduced motion. Add the Playwright E2E for the
+user journey in the same change.
 
 Before claiming done:
 
 ```powershell
-npm run verify
+cd backend
+.\mvnw.cmd verify
+cd ../frontend
+npm test
+npm run build
 npm run e2e
 ```
 
@@ -168,8 +180,9 @@ gh pr create --draft --reviewer @copilot `
 Use the PR template: summary, intent/store/design links, spec coverage,
 verification, risk/rollback, review links. Mark ready only after S4.
 
-CI jobs: `verify` (typecheck, unit, build), `e2e` (Playwright), and `ci-gate`
-(the required aggregator). Fix causes; never weaken the gate.
+CI jobs: `backend` (Maven verify), `frontend` (test + build), `e2e`
+(Playwright against both apps), and `ci-gate` (the required aggregator). Fix
+causes; never weaken the gate.
 
 ## S6 — Respond to review
 
@@ -200,6 +213,9 @@ Verify the merge commit on `main`.
 ```powershell
 git switch main
 git pull
+cd backend
+.\mvnw.cmd verify
+cd ../frontend
 npm ci
 npx playwright test
 ```

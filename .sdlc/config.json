@@ -2,19 +2,27 @@
   "project": "pulse",
   "store": "pulse-specs",
   "storeRemote": "https://github.com/diogojesusdev/pulse-specs.git",
+  "schema": "tdd-workflow",
+  "stack": {
+    "backend": "Java 25 + Quarkus 3.31 LTS + Jakarta CDI/REST/Validation/Persistence",
+    "frontend": "Angular 21 + TypeScript + Vitest",
+    "database": "H2 dev/test; PostgreSQL prod",
+    "repo": "monorepo: backend/ + frontend/"
+  },
   "commands": {
-    "dev": "npm run dev",
-    "typecheck": "npm run typecheck",
-    "unit": "npm test",
-    "build": "npm run build",
-    "e2e": "npm run e2e",
-    "verify": "npm run verify"
+    "backendDev": "cd backend && ./mvnw quarkus:dev",
+    "backendVerify": "cd backend && ./mvnw verify",
+    "frontendDev": "cd frontend && npm start",
+    "frontendTest": "cd frontend && npm test",
+    "frontendBuild": "cd frontend && npm run build",
+    "e2e": "cd frontend && npm run e2e"
   },
   "paths": {
+    "backend": "backend",
+    "frontend": "frontend",
     "design": "docs/design",
     "reviews": ".sdlc/reviews",
     "validation": ".sdlc/validation",
     "storeLock": ".sdlc/store.lock.json"
-  },
-  "schema": "tdd-workflow"
+  }
 }
