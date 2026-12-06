@@ -12,31 +12,40 @@ The planning source of truth is the **`pulse-specs` OpenSpec store**, a separate
 git repo. This app repo is store-only: it has `openspec/config.yaml` and the
 installed OpenSpec skills, but no local `openspec/specs/` or `openspec/changes/`.
 
+**Target stack:** Java 25 + Quarkus 3.31 LTS (Jakarta CDI/REST/Validation/
+Persistence, Panache, Flyway) in `backend/`, Angular 21 + Vitest in `frontend/`,
+H2 dev/test and PostgreSQL prod. The current React/Vite shell is legacy and is
+replaced by `bootstrap-quarkus-angular`.
+
 ## 2. Read order
 
 1. This file.
-2. `README.md` — commands and current status.
-3. `docs/WORKFLOW.md` — the stage/gate runbook.
-4. `docs/design/pulse-brief.md` — product and UI intent.
-5. `docs/reviews/review-contract.md` — review lenses and finding format.
-6. The active store change: `openspec status`, `openspec show <change>`.
+2. `docs/ARCHITECTURE.md` — target full-stack architecture.
+3. `README.md` — commands and current status.
+4. `docs/WORKFLOW.md` — the stage/gate runbook.
+5. `docs/design/pulse-brief.md` — product and UI intent.
+6. `docs/reviews/review-contract.md` — review lenses and finding format.
+7. The active store change: `openspec status`, `openspec show <change>`.
 
 ## 3. Current status
 
-- **Phase:** initial workflow bootstrap.
-- **App:** v0.1 shell (header, empty feed, design tokens, tests). No status
-  composer/feed yet.
+- **Phase:** stack replan complete; implementation not started.
+- **Current code:** legacy React/Vite shell (header, empty feed, tests). It will
+  be removed by `bootstrap-quarkus-angular`.
+- **Target:** monorepo `backend/` + `frontend/`; see
+  `docs/ARCHITECTURE.md`.
 - **Store:** `pulse-specs`; schema `tdd-workflow`; empty (no active changes).
-- **First change:** `add-status-feed`, intent issue
-  https://github.com/diogojesusdev/pulse-app/issues/2. Not proposed yet.
-  See `docs/FIRST-CHANGE.md`.
-- **Next action:** run the planning session from the **store** (`../store`),
-  create `add-status-feed`, and use `tdd-continue` one gate at a time.
+- **First change:** `bootstrap-quarkus-angular`, intent issue
+  https://github.com/diogojesusdev/pulse-app/issues/7.
+- **Second change:** `add-status-feed`, intent issue
+  https://github.com/diogojesusdev/pulse-app/issues/2 (blocked on the bootstrap).
+- **Next action:** run the planning session from the **store** (`../store`);
+  create `bootstrap-quarkus-angular` and use `tdd-continue` one gate at a time.
 
 ## 4. Hard rules
 
-1. **No product code before an approved OpenSpec change.** The v0.1 shell is
-   pre-workflow scaffolding; everything after it starts in the store.
+1. **No product code before an approved OpenSpec change.** The legacy React
+   shell is pre-workflow scaffolding; everything after it starts in the store.
 2. **Plan before code.** The store change's planning PR is reviewed and merged
    first. Update `.sdlc/store.lock.json` to the merged store commit before
    implementing.
@@ -57,14 +66,27 @@ installed OpenSpec skills, but no local `openspec/specs/` or `openspec/changes/`
 
 ## 5. Commands
 
+Current legacy shell (until the bootstrap lands):
+
 ```powershell
-npm install --ignore-scripts   # sandbox-safe; plain npm install elsewhere
-npm run dev                    # http://127.0.0.1:5173
-npm run typecheck
+npm install --ignore-scripts
+npm run dev
+npm run verify
+```
+
+Target monorepo commands (after `bootstrap-quarkus-angular`):
+
+```powershell
+cd backend
+.\mvnw.cmd quarkus:dev          # :8080
+.\mvnw.cmd verify
+
+cd ../frontend
+npm install
+npm start                       # :4200, /api -> :8080
 npm test
 npm run build
 npm run e2e
-npm run verify                 # typecheck + unit + build
 ```
 
 OpenSpec commands resolve the store; run planning from `../store` so the schema
@@ -89,7 +111,7 @@ every artifact in one pass.
 | S0 Intent | GitHub issue from the intent form: problem, users, outcomes, non-goals | Human approves |
 | S1 Design | Figma frames/states + `docs/design/` notes; UI tokens and a11y | Design reviewed |
 | S2 Specify | From `../store`: `clarify → proposal → specs → design → review → test-plan → tasks` with `tdd-continue` | Plan PR + review gate merged |
-| S3 Implement | TDD against the approved tasks; local `npm run verify` | All tasks checked |
+| S3 Implement | Backend TDD first, then Angular client; local verify/E2E | All tasks + test-plan green |
 | S4 Review | Five fresh-context lenses; consolidated verdict | No open blockers |
 | S5 PR | PR with traceability, test evidence, Copilot review requested | CI running |
 | S6 Respond | Triage every review thread; fix/reply/resolve | Threads resolved |
@@ -108,24 +130,25 @@ cd ../store
 copilot
 ```
 
-Then ask it to create `add-status-feed` and use `tdd-continue`, starting with
-`clarify` (grill-me). Do not write code until the review gate is honored and the
-app store lock is updated.
+Then ask it to create `bootstrap-quarkus-angular` and use `tdd-continue`,
+starting with `clarify` (grill-me). Do not write code until the review gate is
+honored and the app store lock is updated.
 
 ## 8. Environment notes
 
 - Windows + PowerShell 7. Use native paths; do not assume bash/make/symlinks.
-- Node 22.x. OpenSpec is the standalone 2.3.0 binary; the machine-wide npm
-  install requires Node ≥ 22.20.
+- Java 25 and Maven 3.9.12 are installed. Use the Maven wrapper.
+- Node 22.14 works with Angular 21 (floor 22.12). Angular 22 is not used.
+- No Docker/Podman: H2 is the dev/test database; PostgreSQL is a prod profile.
+- OpenSpec is the standalone 2.3.0 binary; the machine-wide npm install requires
+  Node ≥ 22.20.
 - The `pulse-specs` store is registered on this machine.
-- Copilot CLI is currently signed in to `bmw.ghe.com`. For this repo, sign in to
-  personal GitHub: `copilot login --host https://github.com`.
-- The app has no backend in v1. `localStorage` is the persistence boundary;
-  version the schema before changing it.
+- Copilot CLI is signed in to `bmw.ghe.com`; for personal GitHub repo tools,
+  verify the host or run `copilot login --host https://github.com`.
 
 ## 9. Definition of done for a change
 
 Clarify/design/plan approved; `review.md` verdict honored; every test-plan
-scenario green; all five review lenses clean or waived; PR threads resolved;
-`ci-gate` green; merged; post-merge Playwright regression passes; store change
-archived and specs synced.
+scenario green; backend + frontend tests pass; all five review lenses clean or
+waived; PR threads resolved; `ci-gate` green; merged; post-merge Playwright
+regression passes; store change archived and specs synced.

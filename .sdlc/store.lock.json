@@ -1,7 +1,7 @@
 {
   "store": "pulse-specs",
   "remote": "https://github.com/diogojesusdev/pulse-specs.git",
-  "commit": "6fe792ef514174c8f5e5ff40c9fff3a90e893139",
+  "commit": "5017fc8b3c81a9443bfb33ce439c11fdcb8266b2",
   "change": null,
-  "updatedAt": "2026-12-05"
+  "updatedAt": "2026-12-06"
 }

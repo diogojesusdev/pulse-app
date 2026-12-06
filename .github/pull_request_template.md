@@ -17,15 +17,18 @@
 
 | Requirement | Test |
 | --- | --- |
-| REQ-... | `src/...test.tsx` |
+| REQ-... | `backend/src/test/...`, `frontend/src/app/...spec.ts` |
 
 ## Verification
 
-- [ ] `npm run verify`
-- [ ] `npm run e2e` (or the focused Playwright command)
-- [ ] Manual smoke of the changed screens
-- [ ] Empty / error / validation states checked
+- [ ] `cd backend && ./mvnw verify`
+- [ ] `cd frontend && npm test`
+- [ ] `cd frontend && npm run build`
+- [ ] `cd frontend && npm run e2e` (or the focused Playwright command)
+- [ ] Manual smoke of the changed screens/API
+- [ ] Empty / loading / error / validation states checked
 - [ ] Accessibility: keyboard + labels + contrast
+- [ ] Migrations run on H2 and PostgreSQL (if schema changed)
 
 ## Risk / rollback
 

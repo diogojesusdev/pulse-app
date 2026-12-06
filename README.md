@@ -3,52 +3,70 @@
 A small team status board: today's work, blockers, and what's next.
 
 Pulse is the disposable **fixture** for an AI-assisted SDLC workflow lab. The
-workflow is the product; the app exists to exercise intent → Figma → OpenSpec →
+workflow is the product; the app exists to exercise intent → design → OpenSpec →
 TDD → review → PR/CI → merge → post-merge E2E.
 
-**Status:** v0.1 shell. No status composer/feed yet. The first change is
-`add-status-feed` — see [docs/FIRST-CHANGE.md](docs/FIRST-CHANGE.md).
+## Status
 
-## Stack
+**Stack replan complete; implementation not started.**
 
-- React 19 + TypeScript + Vite
-- Local-first: `localStorage` only in v1 (no backend, no API keys)
-- Vitest + Testing Library; Playwright for E2E
-- Warm editorial tokens in `src/styles.css`
+- The current code is the **legacy React/Vite shell**. It is removed by
+  `bootstrap-quarkus-angular` (issue #7).
+- Target: monorepo with `backend/` (Java 25 + Quarkus 3.31 LTS + Jakarta CDI) and
+  `frontend/` (Angular 21 + Vitest).
+- Second change: `add-status-feed` (issue #2), blocked on the bootstrap.
+- Detailed target design: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-## Quick start
+## Target stack
 
-```powershell
-npm install --ignore-scripts   # sandbox-safe; plain npm install elsewhere
-npm run dev                    # http://127.0.0.1:5173
-```
-
-If the environment's system temp is locked, point esbuild at a workspace temp:
-
-```powershell
-$env:TMP = Join-Path (Get-Location) '.tmp'
-$env:TEMP = $env:TMP
-npm run dev
-```
-
-## Scripts
-
-| Command | Purpose |
+| Area | Choice |
 | --- | --- |
-| `npm run dev` | Vite dev server |
-| `npm run typecheck` | TypeScript |
-| `npm test` | Vitest unit/component |
-| `npm run build` | Typecheck + production build |
-| `npm run e2e` | Playwright against a local server |
-| `npm run verify` | typecheck + unit + build |
+| Backend | Java 25, Maven 3.9.12, Quarkus 3.31 LTS |
+| APIs | Jakarta REST, Jakarta CDI, Jakarta Validation, Jakarta Persistence |
+| Persistence | Hibernate ORM Panache + Flyway; H2 dev/test, PostgreSQL prod |
+| Frontend | Angular 21, standalone components, signals, typed HttpClient, SCSS |
+| Tests | JUnit 5 + `@QuarkusTest` + REST Assured; Angular TestBed + Vitest; Playwright |
+| Repo | Monorepo: `backend/` + `frontend/` |
+
+The target layout does not exist yet. The bootstrap change creates it and
+deletes the legacy shell.
+
+## Legacy shell
+
+Until the bootstrap lands, the React shell is still runnable:
+
+```powershell
+npm install --ignore-scripts
+npm run dev
+npm run verify
+```
+
+## Target commands (after bootstrap)
+
+```powershell
+cd backend
+.\mvnw.cmd quarkus:dev       # http://localhost:8080
+.\mvnw.cmd verify
+
+cd ../frontend
+npm install
+npm start                    # http://localhost:4200, /api proxied to :8080
+npm test
+npm run build
+npm run e2e
+```
+
+Java 25 and Maven 3.9.12 are installed. Node 22.14 satisfies Angular 21's
+`^22.12.0` floor. No Docker/Podman: H2 is the dev/test database; PostgreSQL is a
+production profile.
 
 ## Workflow
 
 This repo is **store-only**: the planning source of truth is the separate
-`pulse-specs` OpenSpec store, which uses the `tdd-workflow` schema. The app has
-only `openspec/config.yaml` and the installed OpenSpec skills.
+`pulse-specs` OpenSpec store, which uses the `tdd-workflow` schema.
 
 - Read [AGENTS.md](AGENTS.md) for the rules.
+- Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the target design.
 - Read [docs/WORKFLOW.md](docs/WORKFLOW.md) for stages and gates.
 - Read [docs/design/pulse-brief.md](docs/design/pulse-brief.md) for UI intent.
 - Read [docs/reviews/review-contract.md](docs/reviews/review-contract.md) for the
@@ -71,38 +89,37 @@ Use the `tdd-continue` skill one artifact at a time:
 (one repo at a time) and verify. Do not use the all-in-one propose path for this
 gated workflow.
 
-If `openspec` is not on `PATH`, use `..\.tools\openspec\openspec.exe` from the
-store root.
+## First changes
 
-## First change
+1. **`bootstrap-quarkus-angular`** — issue #7: replace the React shell with the
+   Quarkus + Angular monorepo, health API, H2/Flyway, CI, and a Playwright smoke.
+2. **`add-status-feed`** — issue #2: status-update CRUD API + Angular feed,
+   composer, edit/delete, project filter, E2E.
+
+Start from the store:
 
 ```powershell
 cd ../store
 copilot
 ```
 
-Ask it to create `add-status-feed` and use `tdd-continue`, starting with
-`clarify` (grill-me). It will ask for the intent issue (#2) and optional Figma
-links. See [docs/FIRST-CHANGE.md](docs/FIRST-CHANGE.md).
-
-> Copilot CLI is currently signed in to `bmw.ghe.com`. For this personal repo,
-> run `copilot login --host https://github.com` once if repo tools target the
-> wrong host.
+Ask it to create `bootstrap-quarkus-angular` and use `tdd-continue`, starting
+with `clarify` (grill-me). See [docs/FIRST-CHANGE.md](docs/FIRST-CHANGE.md).
 
 ## Repository map
 
 ```text
-src/                 app shell + tokens
-docs/                workflow, design brief, review contract, first change
+src/                 legacy React shell (removed by bootstrap)
+docs/                architecture, workflow, design brief, review contract
 .agents/skills/      OpenSpec skills (installed by openspec init)
 .github/             Copilot instructions, issue/PR templates, CI, custom agents
 .sdlc/               store lock, config, review/validation ledger
 openspec/config.yaml store pointer only; no local specs/changes
-e2e/                 Playwright journeys
+e2e/                 legacy Playwright smoke (replaced by frontend/e2e)
 ```
 
 ## CI
 
-`ci-gate` is the required aggregator over `verify` (typecheck, unit, build) and
-`e2e` (Playwright). Do not bypass it. Branch protection is configured on
-`main` after the first push.
+Current `ci-gate` still tests the legacy React shell. The bootstrap change
+replaces it with `backend` (Maven), `frontend` (Angular/Vitest), `e2e`
+(Playwright), and the `ci-gate` aggregator. Do not bypass `ci-gate`.
