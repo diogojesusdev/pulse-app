@@ -10,7 +10,7 @@ afterEach(() => {
 
 describe('weekRangeLabel', () => {
   it('starts a new week on Monday at 00:00', () => {
-    expect(weekRangeLabel(new Date(2027, 0, 4, 0, 0))).toBe('4 Jan \u2013 10 Jan')
+    expect(weekRangeLabel(new Date(2027, 0, 4, 0, 0))).toBe('4 \u2013 10 Jan')
   })
 
   it('keeps Sunday 23:59 in the week that began on Monday', () => {
@@ -26,18 +26,22 @@ describe('weekRangeLabel', () => {
 
   it('keeps seven days across the spring clock change (Europe/London)', () => {
     process.env.TZ = 'Europe/London'
-    expect(weekRangeLabel(new Date(2027, 2, 22, 23, 30))).toBe('22 Mar \u2013 28 Mar')
+    expect(weekRangeLabel(new Date(2027, 2, 22, 23, 30))).toBe('22 \u2013 28 Mar')
   })
 
   it('keeps seven days across the autumn clock change (Europe/London)', () => {
     process.env.TZ = 'Europe/London'
-    expect(weekRangeLabel(new Date(2027, 9, 31, 23, 30))).toBe('25 Oct \u2013 31 Oct')
+    expect(weekRangeLabel(new Date(2027, 9, 31, 23, 30))).toBe('25 \u2013 31 Oct')
   })
 
-  it('repeats the month when both dates share it', () => {
+  it('writes the month once when both dates share it', () => {
     const label = weekRangeLabel(new Date(2026, 0, 7, 12, 0))
-    expect(label).toContain('5 Jan \u2013 11 Jan')
-    expect(label).not.toContain('5 \u2013 11 Jan')
+    expect(label).toBe('5 \u2013 11 Jan')
+    expect(label).not.toContain('5 Jan')
+  })
+
+  it('keeps both months when the week crosses a month', () => {
+    expect(weekRangeLabel(new Date(2026, 3, 1, 12, 0))).toBe('30 Mar \u2013 5 Apr')
   })
 
   it('crosses a month boundary', () => {

@@ -33,7 +33,7 @@ describe('Pulse shell', () => {
     const { container } = render(<App />)
 
     expect(container.querySelector('.week-label')?.textContent).toBe(
-      'This week \u00B7 5 Jan \u2013 11 Jan',
+      'This week \u00B7 5 \u2013 11 Jan',
     )
   })
 
