@@ -1,3 +1,5 @@
+import { weekRangeLabel } from './weekLabel'
+
 function PulseMark() {
   return (
     <span className="pulse-mark" aria-hidden="true">
@@ -37,7 +39,7 @@ export default function App() {
               <span className="fixture-dot" />
               SDLC workflow fixture
             </span>
-            <span className="week-label">This week</span>
+            <span className="week-label">{`This week \u00B7 ${weekRangeLabel(new Date())}`}</span>
           </div>
         </div>
       </header>
