@@ -1,3 +1,5 @@
+import { daysLeftLabel } from './daysLeft'
+
 function PulseMark() {
   return (
     <span className="pulse-mark" aria-hidden="true">
@@ -38,6 +40,7 @@ export default function App() {
               SDLC workflow fixture
             </span>
             <span className="week-label">This week</span>
+            <span className="days-left-pill">{daysLeftLabel(new Date())}</span>
           </div>
         </div>
       </header>

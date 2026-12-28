@@ -166,6 +166,18 @@ a {
   font-variant-numeric: tabular-nums;
 }
 
+.days-left-pill {
+  /* Pulls the pill toward the label, offsetting most of the 20px .header-meta gap. */
+  margin-inline-start: -12px;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.65fr);
@@ -559,7 +571,8 @@ a {
     padding-block: 16px;
   }
 
-  .week-label {
+  .week-label,
+  .days-left-pill {
     display: none;
   }
 
