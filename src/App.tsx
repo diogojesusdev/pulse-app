@@ -1,4 +1,5 @@
 import { daysLeftLabel } from './daysLeft'
+import { weekRangeLabel } from './weekLabel'
 
 function PulseMark() {
   return (
@@ -39,7 +40,7 @@ export default function App() {
               <span className="fixture-dot" />
               SDLC workflow fixture
             </span>
-            <span className="week-label">This week</span>
+            <span className="week-label">{`This week \u00B7 ${weekRangeLabel(new Date())}`}</span>
             <span className="days-left-pill">{daysLeftLabel(new Date())}</span>
           </div>
         </div>

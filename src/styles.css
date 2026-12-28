@@ -164,6 +164,7 @@ a {
 
 .week-label {
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .days-left-pill {
