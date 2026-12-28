@@ -16,8 +16,13 @@ describe('daysLeftLabel', () => {
     ['Friday 2 Jan 2026', new Date(2026, 0, 2, 12)],
     ['Friday 2 Jan 2026 23:59', new Date(2026, 0, 2, 23, 59)],
     ['Friday 9 Jan 2026', new Date(2026, 0, 9, 12)],
+    ['Friday 25 Dec 2026', new Date(2026, 11, 25, 12)],
   ])('%s uses the singular, never 0 days or 1 days', (_name, date) => {
     expect(daysLeftLabel(date)).toBe('1 day left')
+  })
+
+  it('Sunday 27 Dec 2026 is the weekend, not a count', () => {
+    expect(daysLeftLabel(new Date(2026, 11, 27, 12))).toBe('weekend')
   })
 
   it.each([
